@@ -38,7 +38,13 @@ def baca_narasi(path):
 def transkrip(vo, model):
     from faster_whisper import WhisperModel
     m = WhisperModel(model, device="cpu", compute_type="int8")
-    seg, _ = m.transcribe(str(vo), language="id", word_timestamps=True, vad_filter=False)
+    # suara dibaca lewat ffmpeg (16 kHz mono), bukan PyAV bawaan faster-whisper yang sering tidak cocok versinya
+    import subprocess
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(vo), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    audio = np.frombuffer(raw, dtype=np.float32).copy()
+    seg, _ = m.transcribe(audio, language="id", word_timestamps=True, vad_filter=False)
     kata = []
     for s in seg:
         for w in s.words or []:
