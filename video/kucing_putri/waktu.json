@@ -1,0 +1,191 @@
+[
+ {
+  "mulai": 0.0,
+  "selesai": 3.28,
+  "teks": "Bunda punya satu aturan di rumah: tidak boleh ada kucing.",
+  "label": null,
+  "cocok": "10/10"
+ },
+ {
+  "mulai": 3.66,
+  "selesai": 5.48,
+  "teks": "Katanya, bulu kucing bikin Abah bersin-bersin.",
+  "label": null,
+  "cocok": "5/6"
+ },
+ {
+  "mulai": 6.44,
+  "selesai": 10.72,
+  "teks": "Tapi Sabtu pagi, ada kucing oranye gendut duduk di depan pintu dapur.",
+  "label": null,
+  "cocok": "11/12"
+ },
+ {
+  "mulai": 11.18,
+  "selesai": 13.46,
+  "teks": "Matanya bulat, ujung ekornya bengkok.",
+  "label": null,
+  "cocok": "5/5"
+ },
+ {
+  "mulai": 13.92,
+  "selesai": 16.2,
+  "teks": "Aku diam-diam memberinya sepotong ikan goreng.",
+  "label": null,
+  "cocok": "5/6"
+ },
+ {
+  "mulai": 16.72,
+  "selesai": 17.78,
+  "teks": "Jangan bilang Bunda, ya,",
+  "label": "ARGA",
+  "cocok": "4/4"
+ },
+ {
+  "mulai": 18.1,
+  "selesai": 18.52,
+  "teks": "bisikku.",
+  "label": null,
+  "cocok": "1/1"
+ },
+ {
+  "mulai": 18.82,
+  "selesai": 20.52,
+  "teks": "Siangnya, kucing itu masih di sana.",
+  "label": null,
+  "cocok": "6/6"
+ },
+ {
+  "mulai": 21.08,
+  "selesai": 24.16,
+  "teks": "Kali ini Kak Nayla yang berjongkok sambil menyodorkan sosis.",
+  "label": null,
+  "cocok": "8/9"
+ },
+ {
+  "mulai": 24.6,
+  "selesai": 26.06,
+  "teks": "Namamu Mochi, oke?",
+  "label": "KAK NAYLA",
+  "cocok": "3/3"
+ },
+ {
+  "mulai": 26.259999999999998,
+  "selesai": 26.58,
+  "teks": "Aku protes.",
+  "label": null,
+  "cocok": "1/2"
+ },
+ {
+  "mulai": 27.2,
+  "selesai": 29.78,
+  "teks": "Namanya Gembul, aku yang kasih makan duluan.",
+  "label": null,
+  "cocok": "7/7"
+ },
+ {
+  "mulai": 30.14,
+  "selesai": 33.4,
+  "teks": "Sorenya, Abah keluar membawa piring kecil berisi nasi dan telur.",
+  "label": null,
+  "cocok": "10/10"
+ },
+ {
+  "mulai": 33.78,
+  "selesai": 36.16,
+  "teks": "Abah memanggilnya dengan suara paling lembut yang pernah kudengar.",
+  "label": null,
+  "cocok": "8/9"
+ },
+ {
+  "mulai": 36.9,
+  "selesai": 37.18,
+  "teks": "Sini, Jenderal.",
+  "label": "ABAH",
+  "cocok": "1/2"
+ },
+ {
+  "mulai": 38.12,
+  "selesai": 39.8,
+  "teks": "Aku dan Kak Nayla saling pandang.",
+  "label": null,
+  "cocok": "5/6"
+ },
+ {
+  "mulai": 40.38,
+  "selesai": 41.86,
+  "teks": "Bukannya Abah alergi kucing?",
+  "label": null,
+  "cocok": "4/4"
+ },
+ {
+  "mulai": 42.32,
+  "selesai": 44.98,
+  "teks": "Abah bersin sekali, lalu pura-pura menyiram tanaman.",
+  "label": null,
+  "cocok": "4/7"
+ },
+ {
+  "mulai": 45.4,
+  "selesai": 48.86,
+  "teks": "Malamnya, Bunda masuk ke dapur dan berhenti di depan pintu.",
+  "label": null,
+  "cocok": "10/10"
+ },
+ {
+  "mulai": 49.4,
+  "selesai": 51.52,
+  "teks": "Di lantai ada tiga piring kecil berjejer.",
+  "label": null,
+  "cocok": "6/7"
+ },
+ {
+  "mulai": 51.8,
+  "selesai": 53.96,
+  "teks": "Siapa yang kasih makan kucing?",
+  "label": "BUNDA",
+  "cocok": "5/5"
+ },
+ {
+  "mulai": 53.96,
+  "selesai": 56.66,
+  "teks": "Kami bertiga langsung menunjuk ke arah yang berbeda.",
+  "label": null,
+  "cocok": "8/8"
+ },
+ {
+  "mulai": 57.12,
+  "selesai": 58.66,
+  "teks": "Bunda menghela napas panjang.",
+  "label": null,
+  "cocok": "3/4"
+ },
+ {
+  "mulai": 59.02,
+  "selesai": 62.42,
+  "teks": "Lalu Bunda membuka lemari dan mengeluarkan sekantong makanan kucing.",
+  "label": null,
+  "cocok": "8/9"
+ },
+ {
+  "mulai": 62.76,
+  "selesai": 64.36,
+  "teks": "Kantongnya sudah setengah kosong.",
+  "label": null,
+  "cocok": "3/4"
+ },
+ {
+  "mulai": 64.6,
+  "selesai": 67.44,
+  "teks": "Namanya Putri. Dia sudah datang sejak minggu lalu.",
+  "label": "BUNDA",
+  "cocok": "8/8"
+ },
+ {
+  "mulai": 67.68,
+  "selesai": 71.58,
+  "teks": "Besok paginya, dari bawah kursi Abah, terdengar suara cicit kecil.",
+  "label": null,
+  "cocok": "10/10"
+ }
+]
