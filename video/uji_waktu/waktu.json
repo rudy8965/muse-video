@@ -1,0 +1,65 @@
+[
+ {
+  "mulai": 0.0,
+  "selesai": 2.24,
+  "teks": "Minggu lalu, seragam sekolahku robek kena paku.",
+  "label": null,
+  "cocok": "5/7"
+ },
+ {
+  "mulai": 3.3,
+  "selesai": 5.94,
+  "teks": "Jadi Bunda memberiku seragam lama Abah dari lemari.",
+  "label": null,
+  "cocok": "8/8"
+ },
+ {
+  "mulai": 6.42,
+  "selesai": 7.86,
+  "teks": "Dulu, sekolah kami sama.",
+  "label": null,
+  "cocok": "4/4"
+ },
+ {
+  "mulai": 8.46,
+  "selesai": 10.64,
+  "teks": "Pagi ini, Bunda mencuci seragam itu.",
+  "label": null,
+  "cocok": "6/6"
+ },
+ {
+  "mulai": 11.16,
+  "selesai": 13.92,
+  "teks": "Dari saku dadanya, jatuh selembar kertas kecil yang terlipat empat.",
+  "label": null,
+  "cocok": "6/10"
+ },
+ {
+  "mulai": 15.04,
+  "selesai": 15.92,
+  "teks": "Bunda membukanya.",
+  "label": null,
+  "cocok": "2/2"
+ },
+ {
+  "mulai": 16.4,
+  "selesai": 19.28,
+  "teks": "Lalu Bunda memanggil dengan suara paling tenang di dunia.",
+  "label": null,
+  "cocok": "9/9"
+ },
+ {
+  "mulai": 19.28,
+  "selesai": 21.06,
+  "teks": "Arga, sini sebentar.",
+  "label": "BUNDA",
+  "cocok": "tebakan"
+ },
+ {
+  "mulai": 21.06,
+  "selesai": 23.98,
+  "teks": "Aku tahu, suara tenang Bunda itu yang paling berbahaya.",
+  "label": null,
+  "cocok": "7/9"
+ }
+]
