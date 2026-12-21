@@ -1,0 +1,3 @@
+mutu=akhir
+bagian=10
+ke=1

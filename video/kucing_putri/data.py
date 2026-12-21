@@ -51,18 +51,18 @@ else:
 FRAME_AKHIR = int(math.ceil((KALIMAT[-1]["selesai"] + 0.8) * FPS))
 
 KEJADIAN = {
-    "aturan": 0.6, "geleng": 3.2, "bersin_awal": 6.4, "kucing_pagi": 9.2,
-    "ikan": 15.0, "bisik": 16.8, "sosis": 22.8, "mochi": 24.5,
-    "protes": 26.7, "debat": 28.5, "abah_keluar": 33.2, "jenderal": 37.8,
-    "saling_pandang": 40.5, "bersin": 45.6, "siram": 46.6,
-    "bunda_malam": 48.8, "piring": 51.5, "tanya": 53.8, "tunjuk": 56.6,
-    "napas": 59.3, "lemari": 61.6, "kantong": 64.2, "putri": 66.4,
-    "cicit": 70.2,
+    "aturan": 0.4, "geleng": 1.9, "bersin_awal": 4.0, "kucing_pagi": 7.0,
+    "ikan": 14.6, "bisik": 16.9, "sosis": 22.2, "mochi": 24.8,
+    "protes": 26.4, "debat": 27.8, "abah_keluar": 30.8, "jenderal": 37.0,
+    "saling_pandang": 38.4, "bersin": 42.7, "siram": 43.7,
+    "bunda_malam": 45.8, "piring": 49.8, "tanya": 52.2, "tunjuk": 54.2,
+    "napas": 57.4, "lemari": 59.6, "kantong": 63.0, "putri": 64.9,
+    "cicit": 68.6,
 }
 
 JUDUL = {"bagian": "BAGIAN 1", "baris1": "KUCING DI DEPAN", "baris2": "PINTU DAPUR?",
          "kecil": "Kucing Putri"}
-FRAME_SAMPUL = 2011
+FRAME_SAMPUL = 1980
 
 
 def F(detik):
