@@ -1,0 +1,3 @@
+frame=1,45,80
+mutu=cepat
+ke=1

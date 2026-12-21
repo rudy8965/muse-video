@@ -1,0 +1,71 @@
+name: Still pratinjau
+
+# Render still beberapa frame + lembar kontak bersubtitle untuk dikirim ke Xb.
+# Jalan otomatis saat video/<nama>/minta_still.txt diubah dan di-push, atau lewat tombol Run workflow.
+# Hasil: cabang "hasil", folder <nama>/ (lembar_<mutu>.png dan still per frame), juga di Artifacts.
+on:
+  push:
+    paths: ["video/*/minta_still.txt"]
+  workflow_dispatch:
+    inputs:
+      video: { description: "Nama folder di video/", required: true, default: _templat }
+      frame: { description: "Daftar frame, misalnya 1,45,80 atau 1-90", required: true, default: "1,45,80" }
+      mutu: { description: "cepat, video, pratinjau, atau akhir", required: true, default: cepat }
+
+permissions:
+  contents: write
+
+jobs:
+  permintaan:
+    runs-on: ubuntu-latest
+    outputs:
+      ada: ${{ steps.p.outputs.ada }}
+      nama: ${{ steps.p.outputs.nama }}
+      frame: ${{ steps.p.outputs.frame }}
+      mutu: ${{ steps.p.outputs.mutu }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: p
+        env:
+          NAMA: ${{ inputs.video }}
+          FRAME: ${{ inputs.frame }}
+          MUTU: ${{ inputs.mutu }}
+          SEBELUM: ${{ github.event.before }}
+          SESUDAH: ${{ github.sha }}
+        run: python3 alat/permintaan.py still | tee -a "$GITHUB_OUTPUT"
+
+  still:
+    needs: permintaan
+    if: needs.permintaan.outputs.ada == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      NAMA: ${{ needs.permintaan.outputs.nama }}
+      MUTU: ${{ needs.permintaan.outputs.mutu }}
+      FRAME: ${{ needs.permintaan.outputs.frame }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Pasang Blender (bpy) dan pustaka
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==5.3.1 pillow numpy
+      - name: Ambil alat Arga (hanya baca)
+        run: python alat/muse.py siapkan
+      - name: Render still
+        run: python alat/muse.py still "$NAMA" --frame "$FRAME" --mutu "$MUTU" 2>&1 | grep -v "degenerated triangle"
+      - name: Kumpulkan hasil
+        run: |
+          mkdir -p kirim/still_$MUTU
+          cp "hasil/$NAMA/lembar_$MUTU.png" kirim/
+          cp hasil/$NAMA/still_$MUTU/*_sub.png kirim/still_$MUTU/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: still-${{ env.NAMA }}-${{ env.MUTU }}
+          path: kirim/
+          retention-days: 14
+      - name: Simpan ke cabang hasil
+        run: bash alat/simpan_hasil.sh kirim "$NAMA" "Still $NAMA $MUTU dari ${GITHUB_SHA::7}"

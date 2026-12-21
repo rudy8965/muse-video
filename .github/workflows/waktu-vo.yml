@@ -1,0 +1,49 @@
+name: Waktu VO
+
+# Ukur waktu tiap kalimat narasi di video/<nama>/vo.mp3 dengan transkrip otomatis (faster-whisper),
+# lalu simpan video/<nama>/waktu.json ke cabang yang sama.
+# Jalan otomatis saat vo.mp3 atau narasi.txt di folder video diubah dan di-push, atau lewat tombol Run workflow.
+on:
+  push:
+    paths: ["video/*/vo.mp3", "video/*/narasi.txt"]
+  workflow_dispatch:
+    inputs:
+      video: { description: "Nama folder di video/ (harus berisi vo.mp3 dan narasi.txt)", required: true }
+      model: { description: "Model transkrip (small atau medium)", required: true, default: small }
+
+permissions:
+  contents: write
+
+jobs:
+  waktu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: p
+        env:
+          NAMA: ${{ inputs.video }}
+          MODEL: ${{ inputs.model }}
+          SEBELUM: ${{ github.event.before }}
+          SESUDAH: ${{ github.sha }}
+        run: python3 alat/permintaan.py waktu | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.p.outputs.ada == '1'
+        with: { python-version: "3.13" }
+      - name: Pasang faster-whisper
+        if: steps.p.outputs.ada == '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q faster-whisper
+      - name: Ukur waktu kalimat
+        if: steps.p.outputs.ada == '1'
+        run: python alat/muse.py waktu "${{ steps.p.outputs.nama }}" --model "${{ steps.p.outputs.model }}"
+      - name: Simpan waktu.json ke cabang ini
+        if: steps.p.outputs.ada == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "video/${{ steps.p.outputs.nama }}/waktu.json"
+          git commit -m "Waktu VO ${{ steps.p.outputs.nama }}" || exit 0
+          for coba in 1 2 3; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && break; sleep 5; done

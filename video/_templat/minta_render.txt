@@ -1,0 +1,3 @@
+mutu=cepat
+bagian=3
+ke=1

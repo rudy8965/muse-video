@@ -1,0 +1,7 @@
+# alat sumber dan salinan kerja (dibuat oleh alat/muse.py siapkan)
+.sumber/
+.kerja/
+# hasil render (dikirim ke Xb, tidak di-commit)
+hasil/
+__pycache__/
+*.pyc

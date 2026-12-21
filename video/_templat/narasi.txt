@@ -1,0 +1,4 @@
+# Satu kalimat per baris. Kalimat yang diucapkan tokoh diberi nama di depan, contoh: ARGA: Bukan aku, Bah!
+# Baris yang diawali # dilewati. Ganti isi file ini dengan narasi video.
+Sore itu, Arga sendirian di kamar.
+ARGA: Kok sepi banget, ya?

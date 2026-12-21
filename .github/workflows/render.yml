@@ -1,0 +1,132 @@
+name: Render dan rakit video
+
+# Render video gaya 3D Arga dari video/<nama>, dibagi ke beberapa runner yang jalan bersamaan,
+# lalu dirakit (subtitle, VO, suara latar) dan dibuatkan sampul.
+# Jalan otomatis saat video/<nama>/minta_render.txt diubah dan di-push, atau lewat tombol Run workflow.
+# Hasil: MP4 penuh + sampul di Artifacts (unduh dari halaman run ini);
+# sampul dan MP4 pratinjau kecil juga di cabang "hasil", folder <nama>/.
+on:
+  push:
+    paths: ["video/*/minta_render.txt"]
+  workflow_dispatch:
+    inputs:
+      video: { description: "Nama folder di video/", required: true, default: _templat }
+      mutu: { description: "cepat, video, pratinjau, atau akhir (1080x1920)", required: true, default: akhir }
+      bagian: { description: "Jumlah runner yang dipakai bersamaan (1 sampai 20)", required: true, default: "10" }
+
+permissions:
+  contents: write
+
+jobs:
+  permintaan:
+    runs-on: ubuntu-latest
+    outputs:
+      ada: ${{ steps.p.outputs.ada }}
+      nama: ${{ steps.p.outputs.nama }}
+      mutu: ${{ steps.p.outputs.mutu }}
+      daftar: ${{ steps.d.outputs.daftar }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: p
+        env:
+          NAMA: ${{ inputs.video }}
+          MUTU: ${{ inputs.mutu }}
+          BAGIAN: ${{ inputs.bagian }}
+          SEBELUM: ${{ github.event.before }}
+          SESUDAH: ${{ github.sha }}
+        run: python3 alat/permintaan.py render | tee -a "$GITHUB_OUTPUT"
+      - id: d
+        if: steps.p.outputs.ada == '1'
+        env:
+          NAMA: ${{ steps.p.outputs.nama }}
+          BAGIAN: ${{ steps.p.outputs.bagian }}
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_OUTPUT"
+          import importlib.util, json, os
+          nama = os.environ["NAMA"]
+          spec = importlib.util.spec_from_file_location("data", f"video/{nama}/data.py")
+          d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
+          akhir = d.FRAME_AKHIR
+          n = max(1, min(20, int(os.environ["BAGIAN"]), akhir))
+          per = -(-akhir // n)
+          daftar = [{"i": i, "dari": i * per + 1, "sampai": min(akhir, (i + 1) * per)} for i in range(n) if i * per + 1 <= akhir]
+          print("daftar=" + json.dumps(daftar))
+          PY
+
+  render:
+    needs: permintaan
+    if: needs.permintaan.outputs.ada == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        b: ${{ fromJSON(needs.permintaan.outputs.daftar) }}
+    env:
+      NAMA: ${{ needs.permintaan.outputs.nama }}
+      MUTU: ${{ needs.permintaan.outputs.mutu }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Pasang Blender (bpy) dan pustaka
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==5.3.1 pillow numpy
+      - name: Ambil alat Arga (hanya baca)
+        run: python alat/muse.py siapkan
+      - name: Render bagian ini dan beri subtitle
+        run: |
+          mkdir -p keluar
+          python alat/muse.py bagian "$NAMA" --mutu "$MUTU" --dari ${{ matrix.b.dari }} --sampai ${{ matrix.b.sampai }} \
+            --keluar "keluar/$(printf 'bagian_%02d.mp4' ${{ matrix.b.i }})" 2>&1 | grep -v "degenerated triangle"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bagian-${{ matrix.b.i }}
+          path: keluar/
+          retention-days: 3
+
+  rakit:
+    needs: [permintaan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NAMA: ${{ needs.permintaan.outputs.nama }}
+      MUTU: ${{ needs.permintaan.outputs.mutu }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Pasang Blender (bpy) dan pustaka
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==5.3.1 pillow numpy
+      - name: Ambil alat Arga (hanya baca)
+        run: python alat/muse.py siapkan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bagian-*
+          path: potongan
+      - name: Sambung, tambah VO dan suara latar
+        run: |
+          mkdir -p jadi
+          python alat/muse.py gabung "$NAMA" --bagian potongan --keluar "jadi/$NAMA.mp4"
+      - name: Sampul
+        run: |
+          python alat/muse.py sampul "$NAMA" 2>&1 | grep -v "degenerated triangle"
+          cp "hasil/$NAMA/sampul.png" jadi/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAMA }}-${{ env.MUTU }}
+          path: jadi/
+          retention-days: 30
+      - name: Simpan sampul dan pratinjau kecil ke cabang hasil
+        run: |
+          mkdir -p kirim
+          cp jadi/sampul.png kirim/
+          ffmpeg -y -loglevel error -i "jadi/$NAMA.mp4" -vf scale=540:-2 -c:v libx264 -crf 28 -preset medium \
+            -c:a aac -b:a 96k -movflags +faststart "kirim/$NAMA-pratinjau.mp4"
+          bash alat/simpan_hasil.sh kirim "$NAMA" "Video $NAMA $MUTU dari ${GITHUB_SHA::7}"
