@@ -1,0 +1,55 @@
+{
+ "lolos": true,
+ "jumlah": {
+  "LOLOS": 2,
+  "PERINGATAN": 0,
+  "GAGAL": 0
+ },
+ "shot": [
+  {
+   "kode": "1a",
+   "f0": 1,
+   "f1": 43,
+   "frame_cek": 22,
+   "kamera": "k_1a",
+   "status": "LOLOS",
+   "gagal": [],
+   "peringatan": [],
+   "info": {
+    "detik": 0.03,
+    "lama": 1.43,
+    "tokoh": [
+     "arga"
+    ],
+    "wajah": [
+     "arga"
+    ],
+    "lampu": "bohlam_meja",
+    "framing": "sedang, depan, arga"
+   }
+  },
+  {
+   "kode": "1b",
+   "f0": 44,
+   "f1": 111,
+   "frame_cek": 77,
+   "kamera": "k_1b",
+   "status": "LOLOS",
+   "gagal": [],
+   "peringatan": [],
+   "info": {
+    "detik": 1.47,
+    "lama": 2.27,
+    "tokoh": [
+     "arga"
+    ],
+    "wajah": [
+     "arga"
+    ],
+    "lampu": null,
+    "framing": "dekat, depan, arga"
+   }
+  }
+ ],
+ "umum": []
+}
