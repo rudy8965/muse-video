@@ -467,8 +467,8 @@ def periksa_file(folder):
     ad = folder / "adegan.py"
     if ad.exists():
         t = ad.read_text(encoding="utf-8")
-        if "cahaya_terang" not in t:
-            out.append({"status": "PERINGATAN", "teks": "adegan.py belum memanggil cahaya_terang.terapkan(sc) (gambar terang setara video acuan)"})
+        if "cahaya_muse" not in t:
+            out.append({"status": "PERINGATAN", "teks": "adegan.py belum memanggil cahaya_muse.terapkan(sc) (cahaya pilihan Xb) di akhir bangun()"})
         if "wajah_hidup" in t and "wajah_ekspresif" not in t:
             out.append({"status": "PERINGATAN", "teks": "adegan.py memakai wajah_hidup; pakai wajah_ekspresif.pasang supaya ekspresi terbaca"})
     narasi = folder / "narasi.txt"

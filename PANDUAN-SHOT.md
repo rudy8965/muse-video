@@ -13,7 +13,7 @@ Tiga alat yang membuat hasilnya setara:
 1. Baca narasi sampai paham. Kalau ada yang belum jelas, tanya Xb dulu.
 2. Ukur waktu VO (workflow Waktu VO) supaya tiap kalimat punya detik mulai dan selesai.
 3. Tulis storyboard per kalimat (bagian 2). Kirim ke Xb, tunggu setuju.
-4. Tulis `adegan.py`: latar, tokoh baru, benda, gerak, ekspresi, lalu kamera pintar, lalu `cahaya_terang`.
+4. Tulis `adegan.py`: latar, tokoh baru, benda, gerak, ekspresi, lalu kamera pintar, lalu `cahaya_muse`.
 5. Push `minta_still.txt` dengan `frame=shot`. GitHub merender satu still di tengah setiap shot dan menjalankan pemeriksa.
 6. Buka `lembar_periksa_cepat.png` dan `periksa.md` di cabang `hasil`. Perbaiki semua shot merah (GAGAL), cek yang kuning.
 7. Ulangi 5 sampai 6 sampai tidak ada yang merah. Baru kirim lembar kontak ke Xb.
@@ -43,7 +43,7 @@ Aturan ritme Claude:
 
 Jangan menulis koordinat kamera dengan tangan untuk shot wajah. Tokoh bergerak, jadi angka tetap mudah berakhir di belakang kepala, di dalam badan, atau terlalu dekat. Itu sebabnya still Kucing Putri yang pertama banyak memperlihatkan belakang kepala.
 
-Panggil sesudah semua gerak tokoh ditanam (`tanam()`), sebelum `cahaya_terang.terapkan(sc)`:
+Panggil sesudah semua gerak tokoh ditanam (`tanam()`), sebelum `cahaya_muse.terapkan(sc)`:
 
 ```python
 from kamera_pintar import Sutradara
@@ -88,7 +88,7 @@ Tokoh yang tidak main di shot itu harus dipindah jauh dari set (misalnya `x=60`)
 ## 6. Cahaya, gerak, suara
 
 - Dalam ruangan dan malam: lampu terlihat di shot lebar dan sedang (bohlam dengan bahan cahaya + `R.lampu_titik`). Bayangan tokoh menjauhi lampu (`CL.bayang_kontak`).
-- Panggil `CT.terapkan(sc)` paling akhir di `bangun()`: gambar terang, wajah selalu terbaca.
+- Panggil `cahaya_muse.terapkan(sc)` paling akhir di `bangun()`: cahaya pilihan Xb (hangat, bayangan terlihat, warna dinding kelihatan, wajah terbaca). Jangan memanggil `cahaya_terang` langsung: itu membuat dinding pucat.
 - Semua tokoh bergerak kepala (napas dan goyang otomatis dari `Gerak`, tambah `toleh`). Latar bergerak: daun, kain, tirai, air. Angin pelan kecuali narasi menyebut angin kencang.
 - Suara latar dari kode (numpy) di `suara_latar.py`, sinkron dengan `KEJADIAN`. Tanpa derak api, tanpa langkah kaki kecuali Xb minta.
 

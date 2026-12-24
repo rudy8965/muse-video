@@ -5,7 +5,7 @@ koordinat kamera dengan tangan: tokoh bergerak, jadi kamera dengan angka tetap m
 kepala, di dalam badan, atau terlalu dekat. Alat ini mencari sudut terdekat dari yang diminta yang wajahnya
 tidak tertutup benda, setinggi mata, dengan lensa potret 30 sampai 40 mm.
 
-Pakai di adegan.py, SESUDAH semua gerak tokoh ditanam (tanam()) dan SEBELUM cahaya_terang.terapkan(sc):
+Pakai di adegan.py, SESUDAH semua gerak tokoh ditanam (tanam()) dan SEBELUM cahaya_muse.terapkan(sc):
 
     from kamera_pintar import Sutradara
     S = Sutradara(sc)

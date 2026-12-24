@@ -8,7 +8,7 @@ Templat ini hanya menunjukkan cara memakai alat Arga yang sudah disetujui Xb:
 - gerak halus: napas, goyang diam, toleh, condong (arga/gerak_halus.Gerak) + siku dan raihan (arga/siku_halus.Siku)
 - ekspresi wajah dan kedip otomatis (arga/ekspresi_wajah.Ekspresi)
 - sinkron bibir dari VO (arga/mulut_sinkron.Suara, Ucapan) untuk kalimat tokoh
-- cahaya lembut + lampu yang terlihat di gambar (arga/cahaya_lembut, render.lampu_titik), lalu cahaya_terang
+- cahaya lembut + lampu yang terlihat di gambar (arga/cahaya_lembut, render.lampu_titik), lalu cahaya_muse (pilihan Xb)
 - kamera pintar (alat/kamera_pintar.Sutradara): posisi kamera dihitung dari wajah tokoh, bukan angka tetap
 - latar ikut bergerak (daun tanaman bergoyang pelan)
 
@@ -24,9 +24,10 @@ import bpy
 from arga import render as R, bentuk as B, bahan as M
 from arga import gerak_halus as GH, siku_halus as SH
 from arga import mulut_sinkron as MS, ekspresi_wajah as EW
-from arga import cahaya_lembut as CL, cahaya_terang as CT
+from arga import cahaya_lembut as CL
 from tokoh import keluarga_cerah as KC, wajah_ekspresif as WE
 from kamera_pintar import Sutradara
+import cahaya_muse
 
 from . import data as D
 
@@ -138,8 +139,8 @@ def bangun(folder, mutu="video"):
     S.shot("1b", f_dekat, AKHIR).depan(arga, ukuran="dekat", sudut=15, dorong=True)
     S.selesai()
 
-    # ---- cahaya terang setara video acuan (paling akhir, sesudah semua lampu dan kamera)
-    CT.terapkan(sc)
+    # ---- cahaya akhir pilihan Xb: hangat, ada bayangan, wajah terbaca (paling akhir, sesudah lampu dan kamera)
+    cahaya_muse.terapkan(sc)
     sc.frame_set(1)
     return sc
 
