@@ -1,3 +1,3 @@
-frame=1,45,80
+frame=shot
 mutu=cepat
 ke=1

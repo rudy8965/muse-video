@@ -1,6 +1,7 @@
 name: Still pratinjau
 
-# Render still beberapa frame + lembar kontak bersubtitle untuk dikirim ke Xb.
+# Render still (bawaan: satu frame di tengah setiap shot) + lembar kontak bersubtitle untuk dikirim ke Xb,
+# dan pemeriksa otomatis tiap shot (periksa.md + lembar_periksa_<mutu>.png: hijau lolos, kuning cek, merah gagal).
 # Jalan otomatis saat video/<nama>/minta_still.txt diubah dan di-push, atau lewat tombol Run workflow.
 # Hasil: cabang "hasil", folder <nama>/ (lembar_<mutu>.png dan still per frame), juga di Artifacts.
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       video: { description: "Nama folder di video/", required: true, default: _templat }
-      frame: { description: "Daftar frame, misalnya 1,45,80 atau 1-90", required: true, default: "1,45,80" }
+      frame: { description: "shot (tengah setiap shot) atau daftar frame, misalnya 1,45,80", required: true, default: "shot" }
       mutu: { description: "cepat, video, pratinjau, atau akhir", required: true, default: cepat }
 
 permissions:
@@ -62,6 +63,8 @@ jobs:
           mkdir -p kirim/still_$MUTU
           cp "hasil/$NAMA/lembar_$MUTU.png" kirim/
           cp hasil/$NAMA/still_$MUTU/*_sub.png kirim/still_$MUTU/
+          cp "hasil/$NAMA/lembar_periksa_$MUTU.png" "hasil/$NAMA/periksa.md" "hasil/$NAMA/periksa.json" kirim/
+          cat "hasil/$NAMA/periksa.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: still-${{ env.NAMA }}-${{ env.MUTU }}

@@ -8,6 +8,8 @@ Gaya kedua, kelir horor siluet (`gaya/kelir-wingit.md`, Remotion, 60 fps), disia
 
 Aturan video Xb ada di `ATURAN.md`. Baca semuanya sebelum mulai, dan pakai sebagai daftar periksa di setiap shot.
 
+Cara Claude membuat setiap shot ada di `PANDUAN-SHOT.md`: storyboard per kalimat, kamera pintar (`alat/kamera_pintar.py`) dan pemeriksa otomatis (`alat/periksa.py`). Ketiganya wajib dipakai.
+
 ## 1. Repo mana yang boleh disentuh
 
 | Repo | Boleh apa |
@@ -26,14 +28,14 @@ Aturan Xb: **render dan rakit dikerjakan di GitHub Actions repo ini**, bukan di 
 | Workflow | Dipicu oleh | Hasil |
 |---|---|---|
 | **Waktu VO** (`waktu-vo.yml`) | push `video/<nama>/vo.mp3` atau `narasi.txt` | `video/<nama>/waktu.json` di-commit ke cabang yang sama |
-| **Still pratinjau** (`still.yml`) | push `video/<nama>/minta_still.txt` | lembar kontak + still bersubtitle di cabang `hasil`, folder `<nama>/` |
-| **Render dan rakit video** (`render.yml`) | push `video/<nama>/minta_render.txt` | MP4 penuh + sampul di Artifacts halaman run; sampul dan MP4 pratinjau kecil di cabang `hasil`, folder `<nama>/` |
+| **Still pratinjau** (`still.yml`) | push `video/<nama>/minta_still.txt` | still tengah setiap shot, lembar kontak, `lembar_periksa_<mutu>.png` dan `periksa.md` di cabang `hasil`, folder `<nama>/` |
+| **Render dan rakit video** (`render.yml`) | push `video/<nama>/minta_render.txt` | pemeriksa dulu (berhenti kalau ada GAGAL), lalu MP4 penuh + sampul di Artifacts halaman run; sampul dan MP4 pratinjau kecil di cabang `hasil`, folder `<nama>/` |
 
 Isi file pemicu, satu pengaturan per baris:
 
 ```
 # video/<nama>/minta_still.txt
-frame=1,95,190,300
+frame=shot
 mutu=cepat
 ke=1
 ```
@@ -45,7 +47,7 @@ bagian=10
 ke=1
 ```
 
-Workflow hanya jalan kalau isi file berubah, jadi naikkan `ke=` setiap kali minta ulang. Mutu: `cepat` 432x768, `video` 576x1024, `pratinjau` 720x1280, `akhir` 1080x1920. `bagian` = jumlah runner yang merender bersamaan (1 sampai 20).
+Workflow hanya jalan kalau isi file berubah, jadi naikkan `ke=` setiap kali minta ulang. `frame=shot` berarti satu still di tengah setiap shot (bisa juga daftar frame, misalnya `1,95,190`). `paksa=ya` di `minta_render.txt` menjalankan render walau pemeriksa menemukan GAGAL: hanya kalau Xb sendiri memintanya. Mutu: `cepat` 432x768, `video` 576x1024, `pratinjau` 720x1280, `akhir` 1080x1920. `bagian` = jumlah runner yang merender bersamaan (1 sampai 20).
 
 Melihat hasil: cabang `hasil` repo ini (misalnya `https://github.com/rudy8965/muse-video/tree/hasil/<nama>`). Kirim gambar atau video dari sana ke Xb. MP4 penuh diunduh Xb dari bagian Artifacts di halaman run workflow. Tunggu satu workflow selesai sebelum memicu yang berikutnya untuk video yang sama. Kalau workflow gagal, buka log run-nya, perbaiki kodenya, lalu picu ulang.
 
@@ -68,7 +70,8 @@ Perintah yang sama dipakai workflow:
 |---|---|
 | `python3 alat/muse.py baru <nama>` | Buat folder `video/<nama>/` dari templat |
 | `python3 alat/muse.py waktu <nama>` | Ukur waktu kalimat dari `vo.mp3` + `narasi.txt` |
-| `python3 alat/muse.py still <nama> --frame 1,60 --mutu cepat` | Still + lembar kontak |
+| `python3 alat/muse.py periksa <nama>` | Pemeriksa otomatis tiap shot tanpa render (laporan di `hasil/<nama>/periksa.md`) |
+| `python3 alat/muse.py still <nama> --frame shot --mutu cepat` | Still tengah tiap shot + lembar kontak + lembar periksa |
 | `python3 alat/muse.py render`, `rakit`, `sampul`, `semua` | Render, rakit dan sampul di komputer sendiri (hanya untuk uji kecil) |
 
 Contoh video tetap bisa dibaca tanpa memasang apa pun: lihat cabang `claude/transkrip-vo-surat` repo Arga, folder `video/surat_seragam/`.
@@ -80,8 +83,8 @@ Contoh video tetap bisa dibaca tanpa memasang apa pun: lihat cabang `claude/tran
 3. **Buat folder:** buat cabang kerja (misalnya `muse/<nama>`), lalu `python3 alat/muse.py baru <nama>` atau salin `video/_templat/` ke `video/<nama>/`. Tulis `narasi.txt` (satu kalimat per baris; kalimat tokoh diawali nama, misalnya `ARGA: Bukan aku, Bah!`) dan taruh VO sebagai `vo.mp3`.
 4. **Ukur waktu kalimat:** push `narasi.txt` dan `vo.mp3`; workflow Waktu VO menulis `waktu.json`. Tarik (pull) hasilnya, lalu periksa kalimat yang ditandai "tebakan".
 5. **Tulis storyboard per kalimat** di `video/<nama>/storyboard.md`: nomor shot, detik, frasa narasi, apa yang terlihat, kamera dan gerak. Kalimat panjang dipecah jadi beberapa shot. Kirim ke Xb dan tunggu setuju.
-6. **Buat latar, tokoh tambahan, benda, gerak dan kamera baru** di `adegan.py` (ganti semua isi templat). Isi `KEJADIAN`, `JUDUL` dan `FRAME_SAMPUL` di `data.py`.
-7. **Still pratinjau:** tulis satu frame per shot di `minta_still.txt` dan push. Kirim lembar kontak dari cabang `hasil` ke Xb. Perbaiki sampai Xb setuju.
+6. **Buat latar, tokoh tambahan, benda, gerak dan ekspresi baru** di `adegan.py` (ganti semua isi templat), lalu kamera dengan kamera pintar, satu baris per shot storyboard (`PANDUAN-SHOT.md` bagian 3). Isi `KEJADIAN`, `SHOT_BENDA`, `JUDUL` dan `FRAME_SAMPUL` di `data.py`.
+7. **Still pratinjau dan pemeriksa:** push `minta_still.txt` dengan `frame=shot`. Buka `periksa.md` dan `lembar_periksa_cepat.png` di cabang `hasil`. Perbaiki semua shot GAGAL dan push lagi sampai tidak ada yang merah. Baru kirim lembar kontak dan lembar periksa ke Xb. Perbaiki sampai Xb setuju.
 8. **Suara latar** di `suara_latar.py`: buatan sendiri, sinkron dengan `KEJADIAN`.
 9. **Sampul:** atur `kamera_sampul()` di `adegan.py` serta `JUDUL` dan `FRAME_SAMPUL` di `data.py`.
 10. **Render dan rakit di GitHub hanya setelah Xb setuju dengan still-nya** (misalnya Xb menulis "Render" atau "Commit dan render"): push `minta_render.txt` dengan `mutu=akhir`. Kirim pratinjau dan sampul dari cabang `hasil` ke Xb, dan beri tahu bahwa MP4 penuh ada di Artifacts run itu.

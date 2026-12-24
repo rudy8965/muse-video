@@ -1,6 +1,6 @@
 # Versi alat yang dipakai (commit yang sudah disetujui Xb). Ganti hanya kalau Xb bilang ada versi baru.
 ARGA_REPO=https://github.com/rudy8965/Arga
-ARGA_COMMIT=8f2945660c985f130a55b72b706999a2f9284f29
+ARGA_COMMIT=5b521c62cc50b0a0f2fbccbb608be1c905f7be96
 # Contoh video lengkap yang sudah disetujui Xb (hanya untuk dibaca, jangan dipakai ulang adegannya)
 CONTOH_COMMIT=71275982aca93097e0e7145d4b38a06caf2f487c
 CONTOH_FOLDER=video/surat_seragam

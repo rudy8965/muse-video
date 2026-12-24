@@ -4,12 +4,12 @@
 sesuai storyboard video baru (aturan Xb: setiap video, semua latar, tempat, aset dan adegan dibuat baru).
 Templat ini hanya menunjukkan cara memakai alat Arga yang sudah disetujui Xb:
 
-- keluarga cerah (tokoh/keluarga_cerah.buat + SKALA), wajah hidup (WH.pasang)
+- keluarga cerah (tokoh/keluarga_cerah.buat + SKALA), wajah ekspresif (WE.pasang, mata dan mulut besar)
 - gerak halus: napas, goyang diam, toleh, condong (arga/gerak_halus.Gerak) + siku dan raihan (arga/siku_halus.Siku)
 - ekspresi wajah dan kedip otomatis (arga/ekspresi_wajah.Ekspresi)
 - sinkron bibir dari VO (arga/mulut_sinkron.Suara, Ucapan) untuk kalimat tokoh
-- cahaya lembut + lampu yang terlihat di gambar (arga/cahaya_lembut, render.lampu_titik)
-- kamera halus dan hidup, potongan kamera (gerak_halus.KameraHalus, kamera_hidup)
+- cahaya lembut + lampu yang terlihat di gambar (arga/cahaya_lembut, render.lampu_titik), lalu cahaya_terang
+- kamera pintar (alat/kamera_pintar.Sutradara): posisi kamera dihitung dari wajah tokoh, bukan angka tetap
 - latar ikut bergerak (daun tanaman bergoyang pelan)
 
 Kontrak yang dibaca alat/muse.py:
@@ -24,8 +24,9 @@ import bpy
 from arga import render as R, bentuk as B, bahan as M
 from arga import gerak_halus as GH, siku_halus as SH
 from arga import mulut_sinkron as MS, ekspresi_wajah as EW
-from arga import cahaya_lembut as CL, kamera_hidup as KH
-from tokoh import keluarga_cerah as KC, wajah_hidup as WH
+from arga import cahaya_lembut as CL, cahaya_terang as CT
+from tokoh import keluarga_cerah as KC, wajah_ekspresif as WE
+from kamera_pintar import Sutradara
 
 from . import data as D
 
@@ -70,7 +71,7 @@ def bangun(folder, mutu="video"):
     folder = Path(folder)
     sc = R.kosongkan()
     R.atur(sc, mutu, D.FPS, garis=False)
-    sc.cycles.samples = {"cepat": 12, "video": 20, "pratinjau": 32, "akhir": 64}[mutu]
+    sc.cycles.samples = {"cepat": 12, "video": 16, "pratinjau": 16, "akhir": 16}[mutu]   # keputusan Xb: 16 sampel
     CL.atur(sc)
     sc.frame_start, sc.frame_end = 1, AKHIR
     kol = bpy.data.collections.new("benda")
@@ -84,7 +85,8 @@ def bangun(folder, mutu="video"):
     kel = KC.buat(folder, kol, kol_tg, ("arga",))
     arga = kel["arga"]
     arga.taruh(POSISI_ARGA[0], POSISI_ARGA[1], 0, math.radians(-8), KC.SKALA["arga"])
-    WH.pasang(arga, folder)
+    WE.pasang(arga, folder)
+    # tokoh yang tidak main di shot ini: taruh jauh di luar set (misalnya x=60), jangan di dekat kamera
 
     # ---- gerak tubuh: napas dan goyang diam sudah otomatis di Gerak
     ga = GH.Gerak(arga, 1, AKHIR, acak=3)
@@ -106,7 +108,8 @@ def bangun(folder, mutu="video"):
                 ga.bicara_kepala(f0, f1)
     sa.tanam()
 
-    # ---- wajah
+    # ---- wajah. WAJIB: segarkan matriks dulu, kalau tidak mata dan alis tertinggal di dalam kepala
+    bpy.context.view_layer.update()
     ea = EW.Ekspresi(arga, 1, AKHIR, acak=3)
     ea.emosi(1, "netral")
     ea.lirik(10, 0.6, 0.0, durasi=6, tahan=10)
@@ -128,15 +131,15 @@ def bangun(folder, mutu="video"):
             d.rotation_euler = (r0[0] + 0.03 * math.sin(f / D.FPS * 1.3 + i), r0[1] + 0.025 * math.sin(f / D.FPS * 1.1 + 2 * i), r0[2])
             d.keyframe_insert("rotation_euler", frame=f)
 
-    # ---- kamera: lebar lalu dekat, keduanya bergerak halus dan fokus ke wajah
-    wajah = KH.wajah(arga)
-    k_lebar = R.Kamera("k_lebar", (0.4, -3.2, 1.5), (0.2, 0.3, 1.0), lensa=32, fstop=2.8)
-    k_dekat = R.Kamera("k_dekat", (0.3, -2.0, 1.45), (0.0, 0.0, 1.3), lensa=34, fstop=1.4)
-    GH.KameraHalus(k_lebar, acak=1).shot(1, AKHIR, (0.4, -3.2, 1.5), (0.3, -2.7, 1.45), (0.2, 0.3, 1.0))
-    GH.KameraHalus(k_dekat, acak=2).shot(1, AKHIR, (0.3, -2.0, 1.45), (0.25, -1.85, 1.44), (0.0, 0.0, 1.3))
-    KH.KameraHidup(k_lebar).fokus(1, wajah).tanam(1, AKHIR)
-    KH.KameraHidup(k_dekat).fokus(1, wajah).tanam(1, AKHIR)
-    KH.pasang_potongan(sc, [(1, k_lebar), (max(2, f_toleh - 8), k_dekat)])
+    # ---- kamera pintar: satu baris per shot storyboard, posisi dihitung dari wajah tokoh
+    S = Sutradara(sc)
+    f_dekat = max(2, f_toleh - 8)
+    S.shot("1a", 1, f_dekat - 1).lebar(dari=(0.9, -3.4, 1.55), ke=(0.45, 0.45, 0.95), dari_akhir=(0.8, -3.0, 1.5))
+    S.shot("1b", f_dekat, AKHIR).depan(arga, ukuran="dekat", sudut=15, dorong=True)
+    S.selesai()
+
+    # ---- cahaya terang setara video acuan (paling akhir, sesudah semua lampu dan kamera)
+    CT.terapkan(sc)
     sc.frame_set(1)
     return sc
 

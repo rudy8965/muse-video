@@ -5,7 +5,8 @@ Semua perintah dijalankan dari akar repo muse-video:
   python alat/muse.py siapkan                       ambil alat Arga (hanya baca) dan buat salinan kerja
   python alat/muse.py baru <nama>                   buat folder video baru dari templat
   python alat/muse.py waktu <nama>                  ukur waktu tiap kalimat dari vo.mp3 + narasi.txt -> waktu.json
-  python alat/muse.py still <nama> --frame 1,45     render still + lembar kontak untuk dikirim ke Xb
+  python alat/muse.py periksa <nama>                pemeriksa otomatis tiap shot (tanpa render), wajib lolos
+  python alat/muse.py still <nama> --frame shot     still tengah tiap shot + lembar kontak + lembar periksa
   python alat/muse.py render <nama> --mutu video    render frame (bisa --dari N --sampai M)
   python alat/muse.py rakit <nama> --mutu video     subtitle + VO + suara latar -> MP4
   python alat/muse.py sampul <nama>                 sampul (thumbnail) dari kamera khusus
@@ -137,14 +138,19 @@ def _daftar_frame(teks):
     return out
 
 
-def still(nama, frame, mutu):
+def still(nama, frame, mutu, cek=True):
+    """Still pratinjau + lembar kontak. frame="shot": satu frame di tengah setiap shot.
+    cek=True: pemeriksa otomatis ikut jalan, hasilnya periksa.md dan lembar_periksa_<mutu>.png."""
     keluar = _pasang(nama)
     folder = keluar / f"still_{mutu}"
-    _blender("render", nama, mutu, folder, "--frame", frame)
+    args = ["render", nama, mutu, folder, "--frame", frame]
+    if cek:
+        args += ["--periksa", keluar]
+    _blender(*args)
     import subtitle
     d = _data(nama)
     gambar = []
-    for f in _daftar_frame(frame):
+    for f in _daftar_frame((folder / "frame.txt").read_text()):
         p = folder / f"{f:04d}.png"
         im = subtitle.pasang(p, f, d)
         im.save(folder / f"{f:04d}_sub.png")
@@ -152,6 +158,22 @@ def still(nama, frame, mutu):
     lembar = subtitle.lembar_kontak(gambar)
     lembar.save(keluar / f"lembar_{mutu}.png")
     print("lembar kontak:", keluar / f"lembar_{mutu}.png")
+    if cek and (keluar / "periksa.json").exists():
+        import lembar_periksa
+        hasil = json.loads((keluar / "periksa.json").read_text(encoding="utf-8"))
+        lembar_periksa.buat(gambar, hasil, keluar / f"lembar_periksa_{mutu}.png")
+        print("lembar periksa:", keluar / f"lembar_periksa_{mutu}.png")
+
+
+def periksa(nama, mutu="cepat"):
+    """Pemeriksa otomatis tanpa render. Keluar dengan kode 1 kalau ada shot yang GAGAL."""
+    keluar = _pasang(nama)
+    _blender("periksa", nama, mutu, keluar)
+    hasil = json.loads((keluar / "periksa.json").read_text(encoding="utf-8"))
+    if not hasil["lolos"]:
+        print(f"BELUM LOLOS: lihat {keluar / 'periksa.md'}")
+        sys.exit(1)
+    print("LOLOS")
 
 
 def render(nama, mutu, dari=None, sampai=None, keluar=None):
@@ -264,8 +286,11 @@ def main():
     p.add_argument("--model", default="small")
     p = sub.add_parser("still")
     p.add_argument("nama")
-    p.add_argument("--frame", required=True)
+    p.add_argument("--frame", default="shot")
     p.add_argument("--mutu", default="cepat")
+    p.add_argument("--tanpa-periksa", action="store_true")
+    p = sub.add_parser("periksa")
+    p.add_argument("nama")
     for n in ("render", "rakit", "semua"):
         p = sub.add_parser(n)
         p.add_argument("nama")
@@ -292,7 +317,9 @@ def main():
     elif a.perintah == "waktu":
         waktu(a.nama, a.model)
     elif a.perintah == "still":
-        still(a.nama, a.frame, a.mutu)
+        still(a.nama, a.frame, a.mutu, cek=not a.tanpa_periksa)
+    elif a.perintah == "periksa":
+        periksa(a.nama)
     elif a.perintah == "render":
         render(a.nama, a.mutu, a.dari, a.sampai)
     elif a.perintah == "rakit":

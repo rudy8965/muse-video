@@ -15,7 +15,7 @@ Serial keluarga lucu: tokoh berkepala kotak besar, wajah sederhana, lampu hangat
 
 ## Pemeran tetap
 
-Keluarga Arga: **Arga** (kelas 3 SMA), **Bunda**, **Abah**, **Kak Nayla** (setara tinggi dan umur dengan Arga). Bangun dengan `tokoh/keluarga_cerah.buat()` dan `SKALA`-nya, bukan `tokoh/keluarga.py`. Desain mereka jangan diubah tanpa persetujuan Xb. Tokoh lain (tetangga, teman, guru) dibuat baru untuk video itu.
+Keluarga Arga: **Arga** (kelas 3 SMA), **Bunda**, **Abah**, **Kak Nayla** (setara tinggi dan umur dengan Arga). Bangun dengan `tokoh/keluarga_cerah.buat()` dan `SKALA`-nya, bukan `tokoh/keluarga.py`. Wajah: `tokoh/wajah_ekspresif.pasang(t, folder)` (mata, alis dan mulut lebih besar, disetujui Xb 24 Des 2026), lalu `bpy.context.view_layer.update()` sebelum `Ekspresi` supaya mata tidak tertinggal di dalam kepala. Desain mereka jangan diubah tanpa persetujuan Xb. Tokoh lain (tetangga, teman, guru) dibuat baru untuk video itu.
 
 ## Alat gerak dan wajah yang sudah disetujui Xb
 
@@ -24,7 +24,10 @@ Keluarga Arga: **Arga** (kelas 3 SMA), **Bunda**, **Abah**, **Kak Nayla** (setar
 - `arga/siku_halus.py` dan `arga/duduk_halus.py`: siku, meraih, memegang benda, duduk dan berdiri. `Siku(g).tanam([jalan, duduk])` menggantikan `g.tanam()`.
 - `arga/gerak_lanjut.py`: jalan/lari, rebah/bangun, membuka pintu, menepuk lengan tokoh lain (tidak ada pelukan dari depan).
 - `arga/mulut_sinkron.py` (`Suara`, `Ucapan`) dan `arga/sinkron_bibir.py`: gerak bibir dari suara. Selalu berikan teks kalimat; jangan menebak vokal dari audio saja.
-- `tokoh/wajah_hidup.py` (`WH.pasang`), `arga/ekspresi_wajah.py` (`Ekspresi`), `arga/cahaya_lembut.py`, `arga/kamera_hidup.py` (`KameraHidup`, `rencana_reaksi`), `arga/gerak_perbaikan.py` (`DudukTinggi`, `bangku_tinggi`, `Minum`, `PelukSamping`).
+- `tokoh/wajah_ekspresif.py` (`WE.pasang`, versi besar dari `wajah_hidup`), `arga/ekspresi_wajah.py` (`Ekspresi`), `arga/cahaya_lembut.py`, `arga/kamera_hidup.py` (`KameraHidup`, `rencana_reaksi`), `arga/gerak_perbaikan.py` (`DudukTinggi`, `bangku_tinggi`, `Minum`, `PelukSamping`).
+- `arga/cahaya_terang.py` (`CT.terapkan(sc)`, paling akhir di `bangun()`): gambar terang, lampu putih hangat, wajah selalu dapat cahaya isi, latar tetap terbaca.
+- Kamera: `alat/kamera_pintar.py` di repo ini (`Sutradara`), bukan koordinat tangan. Lihat `PANDUAN-SHOT.md`.
+- Panduan setara video acuan dari Claude: `.kerja/arga/docs/PANDUAN_SETARA_KACAURUS.md`.
 - Ukuran acuan: kepala 0,66 m, jarak duduk dua tokoh 0,84 m, lensa potret 30 sampai 40 mm.
 
 ## Tampilan yang diminta Xb
@@ -33,7 +36,7 @@ Mirip serial keluarga 3D di TikTok yang Xb jadikan acuan dalam semua aspek, tapi
 
 - Cahaya hangat dan terang, tanpa garis tepi hitam, kamera dekat setinggi mata, latar belakang buram.
 - Subtitle maksimal 3 kata per tampilan, rata tengah di area aman, huruf tebal tegak, label nama pembicara dengan warna tokoh. Ini sudah dikerjakan otomatis oleh `alat/subtitle.py` dari `KALIMAT`.
-- Sampul: ilustrasi dari kamera khusus (bukan potongan adegan), label BAGIAN dan judul putih-kuning. Dikerjakan oleh `sampul` dari `kamera_sampul()` dan `JUDUL`.
+- Sampul: ilustrasi dari kamera khusus (bukan potongan adegan), tokoh bergaris tepi putih bercahaya, label BAGIAN dan judul putih-kuning huruf Special Elite. Dikerjakan oleh `sampul` dari `kamera_sampul()` dan `JUDUL`.
 - Semua tokoh di layar punya gerak kepala, napas dan kedip. Malam atau dalam ruangan: lampu terlihat di gambar sebagai sumber cahaya.
 
 ## Isi folder video

@@ -23,6 +23,10 @@ Berlaku untuk semua video, kedua gaya. Pesan Xb yang terbaru selalu menang kalau
 11. Tokoh kecil di dunia berlapis: latar belakang, tengah, depan.
 12. Framing berbeda dari shot sebelumnya. Satu tata letak shot tidak dipakai lebih dari 2 kali.
 13. Adegan sesuai kalimat narasi.
+14a. Ada wajah tokoh yang terlihat dari depan atau serong di setiap shot tokoh. Belakang kepala tidak boleh memenuhi gambar.
+14b. Kepala dan bahu utuh. Kepala tidak terpotong di atas, kecuali satu shot kaget sangat dekat per bagian.
+14c. Kamera tidak pernah di dalam atau menempel tokoh atau benda. Tokoh yang tidak main di shot itu dipindah jauh dari set.
+14d. Pemeriksa otomatis (`python alat/muse.py periksa <nama>`) harus tanpa GAGAL sebelum still dikirim ke Xb dan sebelum render. Cara kerjanya di `PANDUAN-SHOT.md`.
 
 ## Gerak dan cahaya
 
@@ -34,6 +38,7 @@ Berlaku untuk semua video, kedua gaya. Pesan Xb yang terbaru selalu menang kalau
 ## Wajah
 
 18. Jangan pernah memakai lingkaran atau oval putih sebagai wajah (hantu, pantulan, dll.). Wajah digambar sendiri dengan detail: rambut, mata cekung, keriput, luka.
+18a. Mata keluarga Arga harus tampak di depan wajah: panggil `bpy.context.view_layer.update()` sebelum membuat `Ekspresi`.
 
 ## Suara latar
 
@@ -45,7 +50,11 @@ Berlaku untuk semua video, kedua gaya. Pesan Xb yang terbaru selalu menang kalau
 ## Subtitle dan sampul
 
 23. Subtitle kalimat utuh, dua baris, di dalam area aman Shorts.
-24. Setiap video jadi punya sampul (thumbnail) sendiri: ilustrasi khusus yang dibuat sendiri, bukan potongan adegan video. Teks rata tengah di dalam area aman.
+24. Setiap video jadi punya sampul (thumbnail) sendiri: ilustrasi khusus yang dibuat sendiri, bukan potongan adegan video. Huruf Special Elite, tokoh diberi garis tepi putih tipis bercahaya. Teks rata tengah di dalam area aman.
+
+## Render
+
+24a. Render akhir 1080x1920 penuh dengan 16 sampel (keputusan Xb, 21 Des 2026). Jangan render kecil lalu diperbesar.
 
 ## Narasi horor
 

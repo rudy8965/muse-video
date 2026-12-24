@@ -24,8 +24,14 @@ FRAME_AKHIR = int(math.ceil((KALIMAT[-1]["selesai"] + 0.8) * FPS))
 # detik kejadian penting, dipakai adegan (gerak) dan suara latar (bunyi) supaya sinkron
 KEJADIAN = {"toleh": 1.7}
 
-# sampul: label BAGIAN, judul dua baris (putih lalu kuning), judul kecil
-JUDUL = {"bagian": "BAGIAN 1", "baris1": "JUDUL BARIS SATU,", "baris2": "BARIS DUA KUNING?", "kecil": "Judul kecil"}
+# shot sisipan benda (tanpa wajah tokoh), kode sama dengan storyboard dan kamera k_<kode>
+SHOT_BENDA = []
+# pengecualian pemeriksa HANYA kalau Xb sendiri meminta shot itu, misalnya {"7b": "Xb minta close-up kaget"}
+PENGECUALIAN = {}
+
+# sampul: label BAGIAN, judul dua baris (putih lalu kuning), judul kecil. gaya "elite" (Special Elite) atau "tebal"
+JUDUL = {"bagian": "BAGIAN 1", "baris1": "JUDUL BARIS SATU,", "baris2": "BARIS DUA KUNING?", "kecil": "Judul kecil",
+         "gaya": "elite"}
 FRAME_SAMPUL = 40
 
 

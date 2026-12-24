@@ -1,8 +1,8 @@
 """Tentukan video dan pengaturan untuk workflow GitHub, dari tombol Run workflow atau dari file permintaan.
 
 File permintaan di folder video (Muse cukup mengubah dan push file ini):
-  video/<nama>/minta_still.txt    frame=1,45,80   mutu=cepat
-  video/<nama>/minta_render.txt   mutu=akhir      bagian=10
+  video/<nama>/minta_still.txt    frame=shot (atau 1,45,80)   mutu=cepat
+  video/<nama>/minta_render.txt   mutu=akhir      bagian=10   paksa=tidak
 Satu pengaturan per baris (kunci=nilai). Baris lain, misalnya ke=2, boleh ditambah supaya file berubah
 dan workflow jalan lagi.
 
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BAWAAN = {"still": {"mutu": "cepat", "frame": "1"}, "render": {"mutu": "video", "bagian": "10"}, "waktu": {"model": "small"}}
+BAWAAN = {"still": {"mutu": "cepat", "frame": "shot"}, "render": {"mutu": "video", "bagian": "10", "paksa": "tidak"}, "waktu": {"model": "small"}}
 FILE = {"still": "minta_still.txt", "render": "minta_render.txt", "waktu": "vo.mp3"}
 
 
@@ -42,7 +42,7 @@ def main():
     hasil = []
     if os.environ.get("NAMA"):
         nilai = dict(BAWAAN[jenis])
-        for k in ("mutu", "bagian", "frame", "model"):
+        for k in ("mutu", "bagian", "frame", "model", "paksa"):
             if os.environ.get(k.upper()):
                 nilai[k] = os.environ[k.upper()]
         hasil.append((os.environ["NAMA"], nilai))

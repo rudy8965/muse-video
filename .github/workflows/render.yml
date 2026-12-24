@@ -1,5 +1,7 @@
 name: Render dan rakit video
 
+# Pemeriksa otomatis jalan dulu: kalau ada shot GAGAL, render dihentikan (kecuali paksa=ya di minta_render.txt,
+# hanya kalau Xb sendiri yang memintanya).
 # Render video gaya 3D Arga dari video/<nama>, dibagi ke beberapa runner yang jalan bersamaan,
 # lalu dirakit (subtitle, VO, suara latar) dan dibuatkan sampul.
 # Jalan otomatis saat video/<nama>/minta_render.txt diubah dan di-push, atau lewat tombol Run workflow.
@@ -13,6 +15,7 @@ on:
       video: { description: "Nama folder di video/", required: true, default: _templat }
       mutu: { description: "cepat, video, pratinjau, atau akhir (1080x1920)", required: true, default: akhir }
       bagian: { description: "Jumlah runner yang dipakai bersamaan (1 sampai 20)", required: true, default: "10" }
+      paksa: { description: "ya = tetap render walau pemeriksa menemukan shot GAGAL (hanya atas izin Xb)", required: true, default: "tidak" }
 
 permissions:
   contents: write
@@ -24,6 +27,7 @@ jobs:
       ada: ${{ steps.p.outputs.ada }}
       nama: ${{ steps.p.outputs.nama }}
       mutu: ${{ steps.p.outputs.mutu }}
+      paksa: ${{ steps.p.outputs.paksa }}
       daftar: ${{ steps.d.outputs.daftar }}
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +37,7 @@ jobs:
           NAMA: ${{ inputs.video }}
           MUTU: ${{ inputs.mutu }}
           BAGIAN: ${{ inputs.bagian }}
+          PAKSA: ${{ inputs.paksa }}
           SEBELUM: ${{ github.event.before }}
           SESUDAH: ${{ github.sha }}
         run: python3 alat/permintaan.py render | tee -a "$GITHUB_OUTPUT"
@@ -54,8 +59,39 @@ jobs:
           print("daftar=" + json.dumps(daftar))
           PY
 
-  render:
+  periksa:
     needs: permintaan
+    if: needs.permintaan.outputs.ada == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NAMA: ${{ needs.permintaan.outputs.nama }}
+      PAKSA: ${{ needs.permintaan.outputs.paksa }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Pasang Blender (bpy) dan pustaka
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==5.3.1 pillow numpy
+      - name: Ambil alat Arga (hanya baca)
+        run: python alat/muse.py siapkan
+      - name: Pemeriksa otomatis tiap shot
+        run: |
+          set +e
+          python alat/muse.py periksa "$NAMA" 2>&1 | grep -v "degenerated triangle"
+          kode=${PIPESTATUS[0]}
+          set -e
+          cat "hasil/$NAMA/periksa.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$kode" != "0" ] && [ "$PAKSA" != "ya" ]; then
+            echo "::error::Pemeriksa menemukan shot GAGAL. Perbaiki adegan, kirim still baru ke Xb, lalu minta render lagi."
+            exit 1
+          fi
+
+  render:
+    needs: [permintaan, periksa]
     if: needs.permintaan.outputs.ada == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 340
